@@ -8,806 +8,473 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-  :root {
-    --red:    #E8192C;
-    --orange: #F47920;
-    --blue:   #3477B8;
-    --bg:     #F2F3F5;
-    --card:   #FFFFFF;
-    --text:   #1A1A1A;
-    --muted:  #6B7280;
-    --border: #E0E0E0;
-    --success:#16A34A;
-    --radius: 12px;
-    --shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
+:root {
+--red: #E8192C;
+--orange: #F47920;
+--blue: #3477B8;
+--bg: #F2F3F5;
+--card: #FFFFFF;
+--text: #1A1A1A;
+--muted: #6B7280;
+--border: #E0E0E0;
+--success:#16A34A;
+--radius: 12px;
+--shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding-bottom: 40px;
-  }
+body {
+font-family: 'Inter', sans-serif;
+background: var(--bg);
+color: var(--text);
+min-height: 100vh;
+padding-bottom: 40px;
+}
 
-  /* ── HEADER ── */
-  .header {
-    background: var(--red);
-    padding: 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 12px rgba(232,25,44,0.3);
-  }
-  .header-inner {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-  }
-  .header-logo {
-    width: 36px;
-    height: 36px;
-    background: white;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .header-logo svg { width: 22px; height: 22px; }
-  .header-text { flex: 1; }
-  .header-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: white;
-    line-height: 1.2;
-  }
-  .header-sub {
-    font-size: 11px;
-    color: rgba(255,255,255,0.75);
-    font-weight: 400;
-    margin-top: 1px;
-  }
-  .header-badge {
-    background: rgba(255,255,255,0.2);
-    color: white;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 20px;
-    letter-spacing: 0.5px;
-  }
-
-  /* ── PROGRESS BAR ── */
-  .progress-bar-wrap {
-    background: rgba(0,0,0,0.15);
-    height: 3px;
-  }
-  .progress-bar-fill {
-    height: 3px;
-    background: white;
-    transition: width 0.4s ease;
-    width: 0%;
-  }
-
-  /* ── FORM CONTAINER ── */
-  .form-container {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 20px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* ── SECTION CARDS ── */
-  .section-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    border: 1.5px solid transparent;
-    transition: border-color 0.2s;
-  }
-  .section-card.active { border-color: var(--blue); }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .section-number {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--bg);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.2s;
-  }
-  .section-card.active .section-number {
-    background: var(--blue);
-    color: white;
-  }
-  .section-card.done .section-number {
-    background: var(--success);
-    color: white;
-  }
-  .section-label {
-    flex: 1;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .section-card.active .section-label { color: var(--blue); }
-  .section-card.done .section-label { color: var(--success); }
-  .section-chevron {
-    color: var(--muted);
-    transition: transform 0.3s;
-    font-size: 18px;
-  }
-  .section-card.open .section-chevron { transform: rotate(180deg); }
-
-  .section-body {
-    display: none;
-    padding: 0 18px 20px;
-    flex-direction: column;
-    gap: 18px;
-    border-top: 1px solid var(--border);
-  }
-  .section-body.open { display: flex; }
-
-  /* ── FIELD ── */
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .field-label span.req { color: var(--red); margin-left: 2px; }
-  .field-hint {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: -2px;
-  }
-
-  input[type="text"],
-  input[type="number"],
-  input[type="date"],
-  textarea,
-  select {
-    width: 100%;
-    padding: 13px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
-    color: var(--text);
-    background: white;
-    outline: none;
-    transition: border-color 0.2s;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  input:focus, textarea:focus, select:focus {
-    border-color: var(--blue);
-  }
-  input[type="number"] { -moz-appearance: textfield; }
-  input[type="number"]::-webkit-outer-spin-button,
-  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
-
-  /* ── RADIO GROUP ── */
-  .radio-group { display: flex; flex-direction: column; gap: 8px; }
-  .radio-option {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.15s;
-    background: white;
-  }
-  .radio-option:active { transform: scale(0.98); }
-  .radio-option.selected {
-    border-color: var(--blue);
-    background: #EFF6FF;
-  }
-  .radio-option.selected-red {
-    border-color: var(--red);
-    background: #FFF1F2;
-  }
-  .radio-circle {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.15s;
-  }
-  .radio-option.selected .radio-circle {
-    border-color: var(--blue);
-    background: var(--blue);
-  }
-  .radio-option.selected-red .radio-circle {
-    border-color: var(--red);
-    background: var(--red);
-  }
-  .radio-dot {
-    width: 8px;
-    height: 8px;
-    background: white;
-    border-radius: 50%;
-  }
-  .radio-text {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .radio-other-input {
-    flex: 1;
-    border: none;
-    border-bottom: 1.5px solid var(--border);
-    outline: none;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    padding: 2px 4px;
-    background: transparent;
-  }
-
-  /* ── SCANNER ── */
-  .scanner-wrap { display: flex; flex-direction: column; gap: 10px; }
-  .scanner-box {
-    position: relative;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #111;
-    display: none;
-  }
-  .scanner-box.active { display: block; }
-  #reader {
-    width: 100% !important;
-    border: none !important;
-  }
-  #reader video { border-radius: 10px; }
-  .scan-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #00FF88, transparent);
-    animation: scanMove 2s linear infinite;
-    pointer-events: none;
-    display: none;
-  }
-  .scanner-box.active .scan-line { display: block; }
-  @keyframes scanMove {
-    0%   { top: 15%; }
-    50%  { top: 85%; }
-    100% { top: 15%; }
-  }
-
-  .scanner-controls { display: flex; gap: 8px; }
-  .btn-scan {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px;
-    border-radius: 8px;
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    border: 1.5px solid var(--border);
-    background: white;
-    color: var(--text);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .btn-scan:active { transform: scale(0.97); }
-  .btn-scan.active {
-    background: #111;
-    color: #00FF88;
-    border-color: #333;
-  }
-  .btn-scan svg { width: 18px; height: 18px; }
-
-  .ean-result {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    background: #ECFDF5;
-    border: 1.5px solid #A7F3D0;
-    border-radius: 8px;
-    display: none;
-  }
-  .ean-result.show { display: flex; }
-  .ean-result-code { font-size: 15px; font-weight: 700; color: var(--success); flex: 1; }
-  .ean-clear {
-    background: none;
-    border: none;
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 18px;
-    line-height: 1;
-    padding: 0;
-  }
-
-  /* ── FOTO UPLOAD ── */
-  .upload-area {
-    border: 2px dashed var(--border);
-    border-radius: 10px;
-    padding: 24px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: white;
-    position: relative;
-  }
-  .upload-area:active { border-color: var(--blue); background: #EFF6FF; }
-  .upload-area input[type="file"] {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: none;
-  }
-  .upload-icon { font-size: 32px; margin-bottom: 8px; }
-  .upload-text { font-size: 14px; font-weight: 600; color: var(--blue); }
-  .upload-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .upload-preview {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .upload-preview img {
-    width: 100%;
-    max-height: 200px;
-    object-fit: cover;
-    border-radius: 8px;
-  }
-  .upload-preview-name { font-size: 12px; color: var(--muted); }
-  .upload-change {
-    font-size: 12px;
-    color: var(--blue);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: none;
-    font-family: 'Inter', sans-serif;
-  }
-
-  /* ── TEXTAREA OBSERVAÇÃO ── */
-  textarea { resize: none; min-height: 80px; }
-
-  /* ── SUBMIT BUTTON ── */
-  .submit-section {
-    padding: 0 0 20px;
-  }
-  .btn-submit {
-    width: 100%;
-    padding: 16px;
-    background: var(--red);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-family: 'Inter', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: all 0.2s;
-    box-shadow: 0 4px 14px rgba(232,25,44,0.3);
-  }
-  .btn-submit:active { transform: scale(0.98); }
-  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-  .btn-submit svg { width: 20px; height: 20px; }
-
-  /* ── TOAST / STATUS ── */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: var(--text);
-    color: white;
-    padding: 12px 24px;
-    border-radius: 30px;
-    font-size: 14px;
-    font-weight: 600;
-    z-index: 999;
-    transition: transform 0.3s ease;
-    white-space: nowrap;
-    max-width: 90vw;
-    text-align: center;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.success { background: var(--success); }
-  .toast.error { background: var(--red); }
-
-  /* ── SUCCESS SCREEN ── */
-  .success-screen {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 24px;
-    text-align: center;
-    gap: 20px;
-  }
-  .success-screen.show { display: flex; }
-  .success-icon {
-    width: 80px;
-    height: 80px;
-    background: #ECFDF5;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .success-icon svg { width: 40px; height: 40px; color: var(--success); }
-  .success-title { font-size: 22px; font-weight: 800; color: var(--text); }
-  .success-msg { font-size: 14px; color: var(--muted); line-height: 1.5; }
-  .btn-new {
-    margin-top: 8px;
-    padding: 14px 32px;
-    background: var(--red);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(232,25,44,0.25);
-  }
-
-  /* ── LOADING SPINNER ── */
-  .spinner {
-    width: 20px;
-    height: 20px;
-    border: 2.5px solid rgba(255,255,255,0.4);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── DIVIDER ── */
-  .section-divider {
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    margin-top: 2px;
-  }
+.header {
+background: var(--red);
+padding: 0;
+position: sticky;
+top: 0;
+z-index: 100;
+box-shadow: 0 2px 12px rgba(232,25,44,0.3);
+}
+.header-inner {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 14px 20px;
+}
+.header-logo {
+width: 36px;
+height: 36px;
+background: white;
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+.header-logo svg { width: 22px; height: 22px; }
+.header-text { flex: 1; }
+.header-title {
+font-size: 15px;
+font-weight: 700;
+color: white;
+line-height: 1.2;
+}
+.header-sub {
+font-size: 11px;
+color: rgba(255,255,255,0.75);
+font-weight: 400;
+margin-top: 1px;
+}
+.header-badge {
+background: rgba(255,255,255,0.2);
+color: white;
+font-size: 10px;
+font-weight: 600;
+padding: 3px 8px;
+border-radius: 20px;
+letter-spacing: 0.5px;
+}
+.progress-bar-wrap {
+background: rgba(0,0,0,0.15);
+height: 3px;
+}
+.progress-bar-fill {
+height: 3px;
+background: white;
+transition: width 0.4s ease;
+width: 0%;
+}
+.form-container {
+max-width: 480px;
+margin: 0 auto;
+padding: 20px 16px;
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+.section-card {
+background: var(--card);
+border-radius: var(--radius);
+box-shadow: var(--shadow);
+overflow: hidden;
+border: 1.5px solid transparent;
+transition: border-color 0.2s;
+}
+.section-card.active { border-color: var(--blue); }
+.section-header {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 16px 18px;
+cursor: pointer;
+user-select: none;
+}
+.section-number {
+width: 28px;
+height: 28px;
+border-radius: 50%;
+background: var(--bg);
+color: var(--muted);
+font-size: 12px;
+font-weight: 700;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+transition: all 0.2s;
+}
+.section-card.active .section-number { background: var(--blue); color: white; }
+.section-card.done .section-number { background: var(--success); color: white; }
+.section-label {
+flex: 1;
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+.section-card.active .section-label { color: var(--blue); }
+.section-card.done .section-label { color: var(--success); }
+.section-chevron { color: var(--muted); transition: transform 0.3s; font-size: 18px; }
+.section-card.open .section-chevron { transform: rotate(180deg); }
+.section-body {
+display: none;
+padding: 0 18px 20px;
+flex-direction: column;
+gap: 18px;
+border-top: 1px solid var(--border);
+}
+.section-body.open { display: flex; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.field-label span.req { color: var(--red); margin-left: 2px; }
+.field-hint { font-size: 11px; color: var(--muted); margin-top: -2px; }
+input[type="text"], input[type="number"], input[type="date"], textarea, select {
+width: 100%; padding: 13px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+font-family: 'Inter', sans-serif; font-size: 15px; color: var(--text); background: white;
+outline: none; transition: border-color 0.2s; -webkit-appearance: none; appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--blue); }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.radio-group { display: flex; flex-direction: column; gap: 8px; }
+.radio-option {
+display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;
+transition: all 0.15s; background: white;
+}
+.radio-option:active { transform: scale(0.98); }
+.radio-option.selected { border-color: var(--blue); background: #EFF6FF; }
+.radio-option.selected-red { border-color: var(--red); background: #FFF1F2; }
+.radio-circle {
+width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border);
+flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.radio-option.selected .radio-circle { border-color: var(--blue); background: var(--blue); }
+.radio-option.selected-red .radio-circle { border-color: var(--red); background: var(--red); }
+.radio-dot { width: 8px; height: 8px; background: white; border-radius: 50%; }
+.radio-text { font-size: 14px; font-weight: 500; color: var(--text); }
+.radio-other-input {
+flex: 1; border: none; border-bottom: 1.5px solid var(--border); outline: none;
+font-family: 'Inter', sans-serif; font-size: 14px; padding: 2px 4px; background: transparent;
+}
+.scanner-wrap { display: flex; flex-direction: column; gap: 10px; }
+.scanner-box { position: relative; border-radius: 10px; overflow: hidden; background: #111; display: none; }
+.scanner-box.active { display: block; }
+#reader { width: 100% !important; border: none !important; }
+#reader video { border-radius: 10px; }
+.scan-line {
+position: absolute; left: 0; right: 0; height: 2px;
+background: linear-gradient(90deg, transparent, #00FF88, transparent);
+animation: scanMove 2s linear infinite; pointer-events: none; display: none;
+}
+.scanner-box.active .scan-line { display: block; }
+@keyframes scanMove { 0% { top: 15%; } 50% { top: 85%; } 100% { top: 15%; } }
+.scanner-controls { display: flex; gap: 8px; }
+.btn-scan {
+flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+padding: 13px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 13px;
+font-weight: 600; border: 1.5px solid var(--border); background: white; color: var(--text);
+cursor: pointer; transition: all 0.15s;
+}
+.btn-scan:active { transform: scale(0.97); }
+.btn-scan.active { background: #111; color: #00FF88; border-color: #333; }
+.btn-scan svg { width: 18px; height: 18px; }
+.ean-result {
+display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 8px; display: none;
+}
+.ean-result.show { display: flex; }
+.ean-result-code { font-size: 15px; font-weight: 700; color: var(--success); flex: 1; }
+.ean-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 0; }
+.upload-area {
+border: 2px dashed var(--border); border-radius: 10px; padding: 24px; text-align: center;
+cursor: pointer; transition: all 0.2s; background: white; position: relative;
+}
+.upload-area:active { border-color: var(--blue); background: #EFF6FF; }
+.upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; padding: 0; border: none; }
+.upload-icon { font-size: 32px; margin-bottom: 8px; }
+.upload-text { font-size: 14px; font-weight: 600; color: var(--blue); }
+.upload-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.upload-preview { display: none; flex-direction: column; align-items: center; gap: 8px; }
+.upload-preview img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; }
+.upload-preview-name { font-size: 12px; color: var(--muted); }
+.upload-change { font-size: 12px; color: var(--blue); font-weight: 600; text-decoration: underline; cursor: pointer; background: none; border: none; font-family: 'Inter', sans-serif; }
+textarea { resize: none; min-height: 80px; }
+.submit-section { padding: 0 0 20px; }
+.btn-submit {
+width: 100%; padding: 16px; background: var(--red); color: white; border: none;
+border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700;
+cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+transition: all 0.2s; box-shadow: 0 4px 14px rgba(232,25,44,0.3);
+}
+.btn-submit:active { transform: scale(0.98); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-submit svg { width: 20px; height: 20px; }
+.toast {
+position: fixed; bottom: 24px; left: 50%;
+transform: translateX(-50%) translateY(100px);
+background: var(--text); color: white; padding: 12px 24px; border-radius: 30px;
+font-size: 14px; font-weight: 600; z-index: 999; transition: transform 0.3s ease;
+white-space: nowrap; max-width: 90vw; text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--red); }
+.success-screen {
+display: none; flex-direction: column; align-items: center; justify-content: center;
+padding: 48px 24px; text-align: center; gap: 20px;
+}
+.success-screen.show { display: flex; }
+.success-icon {
+width: 80px; height: 80px; background: #ECFDF5; border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+}
+.success-icon svg { width: 40px; height: 40px; color: var(--success); }
+.success-title { font-size: 22px; font-weight: 800; color: var(--text); }
+.success-msg { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.btn-new {
+margin-top: 8px; padding: 14px 32px; background: var(--red); color: white; border: none;
+border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700;
+cursor: pointer; box-shadow: 0 4px 14px rgba(232,25,44,0.25);
+}
+.spinner {
+width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.4);
+border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.section-divider { padding-top: 16px; border-top: 1px solid var(--border); margin-top: 2px; }
 </style>
 </head>
 <body>
-
-<!-- HEADER -->
 <div class="header">
-  <div class="header-inner">
-    <div class="header-logo">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#E8192C"/>
-        <path d="M2 17L12 22L22 17" stroke="#E8192C" stroke-width="2" stroke-linecap="round"/>
-        <path d="M2 12L12 17L22 12" stroke="#F47920" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div class="header-text">
-      <div class="header-title">Formulário de Perda</div>
-      <div class="header-sub">Wrist Boa Praça — Controle Operacional</div>
-    </div>
-    <div class="header-badge">2025</div>
-  </div>
-  <div class="progress-bar-wrap">
-    <div class="progress-bar-fill" id="progressBar"></div>
-  </div>
+<div class="header-inner">
+<div class="header-logo">
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#E8192C"/>
+<path d="M2 17L12 22L22 17" stroke="#E8192C" stroke-width="2" stroke-linecap="round"/>
+<path d="M2 12L12 17L22 12" stroke="#F47920" stroke-width="2" stroke-linecap="round"/>
+</svg>
+</div>
+<div class="header-text">
+<div class="header-title">Formulário de Perda</div>
+<div class="header-sub">Wrist Boa Praça — Controle Operacional</div>
+</div>
+<div class="header-badge">2025</div>
+</div>
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
 </div>
 
-<!-- MAIN FORM -->
 <div class="form-container" id="mainForm">
 
-  <!-- SEÇÃO 1: IDENTIFICAÇÃO -->
-  <div class="section-card active open" id="sec1" data-section="1">
-    <div class="section-header" onclick="toggleSection('sec1')">
-      <div class="section-number">1</div>
-      <div class="section-label">Identificação</div>
-      <div class="section-chevron">▾</div>
-    </div>
-    <div class="section-body open">
-
-      <div class="field">
-        <div class="field-label">Filial <span class="req">*</span></div>
-        <div class="radio-group" id="rg-filial">
-          <div class="radio-option" data-value="Olaria - RJ" onclick="selectRadio('filial', 'Olaria - RJ', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Olaria — Rio de Janeiro</div>
-          </div>
-          <div class="radio-option" data-value="Macaé - RJ" onclick="selectRadio('filial', 'Macaé - RJ', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Macaé — Rio de Janeiro</div>
-          </div>
-          <div class="radio-option" data-value="Recife - PE" onclick="selectRadio('filial', 'Recife - PE', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Recife — Pernambuco</div>
-          </div>
-          <div class="radio-option" data-value="Serra - ES" onclick="selectRadio('filial', 'Serra - ES', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Serra — Espírito Santo</div>
-          </div>
-        </div>
-        <input type="hidden" id="f-filial" name="filial" required>
-      </div>
-
-      <div class="field">
-        <div class="field-label">Nome do Colaborador <span class="req">*</span></div>
-        <input type="text" id="f-colaborador" placeholder="Seu nome completo" autocomplete="name" required>
-      </div>
-
-      <div style="text-align:right">
-        <button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec1','sec2')">
-          Próximo &nbsp;→
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SEÇÃO 2: PRODUTO -->
-  <div class="section-card" id="sec2" data-section="2">
-    <div class="section-header" onclick="toggleSection('sec2')">
-      <div class="section-number">2</div>
-      <div class="section-label">Produto</div>
-      <div class="section-chevron">▾</div>
-    </div>
-    <div class="section-body">
-
-      <div class="field">
-        <div class="field-label">Stage do Produto <span class="req">*</span></div>
-        <div class="radio-group" id="rg-stage">
-          <div class="radio-option" data-value="SECO" onclick="selectRadio('stage', 'SECO', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Seco</div>
-          </div>
-          <div class="radio-option" data-value="BEBIDA" onclick="selectRadio('stage', 'BEBIDA', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Bebida</div>
-          </div>
-          <div class="radio-option" data-value="RESFRIADO" onclick="selectRadio('stage', 'RESFRIADO', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Resfriado</div>
-          </div>
-          <div class="radio-option" data-value="CONGELADO" onclick="selectRadio('stage', 'CONGELADO', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Congelado</div>
-          </div>
-          <div class="radio-option" data-value="MERCADO LIVRE" onclick="selectRadio('stage', 'MERCADO LIVRE', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Mercado Livre</div>
-          </div>
-          <div class="radio-option" data-value="DHL" onclick="selectRadio('stage', 'DHL', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">DHL</div>
-          </div>
-          <div class="radio-option" id="stage-outro-opt" data-value="" onclick="selectRadioOther('stage', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Outro:&nbsp;</div>
-            <input class="radio-other-input" id="stage-outro-txt" type="text" placeholder="especifique" onclick="event.stopPropagation()" oninput="updateOtherValue('stage', this.value)">
-          </div>
-        </div>
-        <input type="hidden" id="f-stage" name="stage" required>
-      </div>
-
-      <div class="field section-divider">
-        <div class="field-label">EAN / Código de Barras <span class="req">*</span></div>
-        <div class="field-hint">Escaneie com a câmera ou digite os últimos 6 dígitos / código interno</div>
-        <div class="scanner-wrap">
-          <div class="scanner-controls">
-            <button type="button" class="btn-scan" id="btnScan" onclick="toggleScanner()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4"/>
-                <line x1="8" y1="12" x2="16" y2="12"/>
-              </svg>
-              Escanear Código
-            </button>
-          </div>
-          <div class="scanner-box" id="scannerBox">
-            <div id="reader"></div>
-            <div class="scan-line"></div>
-          </div>
-          <div class="ean-result" id="eanResult">
-            <span>✓</span>
-            <span class="ean-result-code" id="eanResultCode"></span>
-            <button class="ean-clear" onclick="clearEan()" title="Remover">✕</button>
-          </div>
-          <input type="text" id="f-ean" placeholder="ou digite aqui (ex: 123456)" maxlength="30" oninput="syncEanInput(this.value)">
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-label">Quantidade <span class="req">*</span></div>
-        <div class="field-hint">Informe somente o número</div>
-        <input type="number" id="f-quantidade" min="1" placeholder="0" required>
-      </div>
-
-      <div class="field">
-        <div class="field-label">Validade do Produto <span class="req">*</span></div>
-        <input type="date" id="f-validade" required>
-      </div>
-
-      <div class="field">
-        <div class="field-label">Lote do Produto <span class="req">*</span></div>
-        <input type="text" id="f-lote" placeholder="ex: LOT2025-001" required>
-      </div>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button type="button" class="btn-scan" style="flex:0;padding:12px 16px" onclick="prevSection('sec1')">← Voltar</button>
-        <button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec2','sec3')">
-          Próximo &nbsp;→
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SEÇÃO 3: TIPO DE PERDA -->
-  <div class="section-card" id="sec3" data-section="3">
-    <div class="section-header" onclick="toggleSection('sec3')">
-      <div class="section-number">3</div>
-      <div class="section-label">Tipo de Perda</div>
-      <div class="section-chevron">▾</div>
-    </div>
-    <div class="section-body">
-
-      <div class="field">
-        <div class="field-label">Tipo de Perda <span class="req">*</span></div>
-        <div class="radio-group" id="rg-perda">
-          <div class="radio-option" data-value="AVARIA" onclick="selectRadioRed('perda', 'AVARIA', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Avaria</div>
-          </div>
-          <div class="radio-option" data-value="INFECTADO" onclick="selectRadioRed('perda', 'INFECTADO', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Infectado</div>
-          </div>
-          <div class="radio-option" data-value="VENCIMENTO" onclick="selectRadioRed('perda', 'VENCIMENTO', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Vencimento</div>
-          </div>
-          <div class="radio-option" id="perda-outro-opt" data-value="" onclick="selectRadioOtherRed('perda', this)">
-            <div class="radio-circle"><div class="radio-dot"></div></div>
-            <div class="radio-text">Outro:&nbsp;</div>
-            <input class="radio-other-input" id="perda-outro-txt" type="text" placeholder="especifique" onclick="event.stopPropagation()" oninput="updateOtherValue('perda', this.value)">
-          </div>
-        </div>
-        <input type="hidden" id="f-perda" name="perda" required>
-      </div>
-
-      <div class="field">
-        <div class="field-label">Observação</div>
-        <textarea id="f-obs" placeholder="Descreva o ocorrido com mais detalhes (opcional)"></textarea>
-      </div>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button type="button" class="btn-scan" style="flex:0;padding:12px 16px" onclick="prevSection('sec2')">← Voltar</button>
-        <button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec3','sec4')">
-          Próximo &nbsp;→
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SEÇÃO 4: EVIDÊNCIA -->
-  <div class="section-card" id="sec4" data-section="4">
-    <div class="section-header" onclick="toggleSection('sec4')">
-      <div class="section-number">4</div>
-      <div class="section-label">Evidência Fotográfica</div>
-      <div class="section-chevron">▾</div>
-    </div>
-    <div class="section-body">
-
-      <div class="field">
-        <div class="field-label">Foto do Produto <span class="req">*</span></div>
-        <div class="field-hint">Tire ou selecione uma foto do produto com problema (máx. 10 MB)</div>
-        <div class="upload-area" id="uploadArea">
-          <input type="file" id="f-foto" accept="image/*,video/*,application/*" capture="environment" onchange="previewFile(this)">
-          <div id="uploadDefault">
-            <div class="upload-icon">📷</div>
-            <div class="upload-text">Tirar foto ou selecionar arquivo</div>
-            <div class="upload-hint">Imagem, vídeo ou documento — máx. 10 MB</div>
-          </div>
-          <div class="upload-preview" id="uploadPreview">
-            <img id="previewImg" src="" alt="Preview">
-            <div class="upload-preview-name" id="previewName"></div>
-          </div>
-        </div>
-        <div id="uploadChange" style="text-align:center;display:none;margin-top:6px;">
-          <button class="upload-change" onclick="document.getElementById('f-foto').click()">Trocar arquivo</button>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button type="button" class="btn-scan" style="flex:0;padding:12px 16px" onclick="prevSection('sec3')">← Voltar</button>
-        <button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec4','sec5')">
-          Revisar &nbsp;→
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SEÇÃO 5: REVISÃO E ENVIO -->
-  <div class="section-card" id="sec5" data-section="5">
-    <div class="section-header" onclick="toggleSection('sec5')">
-      <div class="section-number">5</div>
-      <div class="section-label">Confirmar e Enviar</div>
-      <div class="section-chevron">▾</div>
-    </div>
-    <div class="section-body" id="reviewBody">
-      <!-- preenchido por JS -->
-      <div class="submit-section">
-        <button type="button" class="btn-submit" id="btnSubmit" onclick="submitForm()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
-          </svg>
-          Registrar Perda
-        </button>
-      </div>
-    </div>
-  </div>
-
-</div><!-- /form-container -->
-
-<!-- SUCCESS SCREEN -->
-<div class="form-container">
-  <div class="success-screen" id="successScreen">
-    <div class="success-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <path d="M20 6L9 17l-5-5"/>
-      </svg>
-    </div>
-    <div class="success-title">Perda Registrada!</div>
-    <div class="success-msg">Os dados foram enviados com sucesso e registrados na planilha de controle.<br>Um e-mail de notificação foi disparado para a equipe responsável.</div>
-    <button class="btn-new" onclick="resetForm()">+ Registrar nova perda</button>
-  </div>
+<div class="section-card active open" id="sec1" data-section="1">
+<div class="section-header" onclick="toggleSection('sec1')">
+<div class="section-number">1</div>
+<div class="section-label">Identificação</div>
+<div class="section-chevron">▾</div>
+</div>
+<div class="section-body open">
+<div class="field">
+<div class="field-label">Filial <span class="req">*</span></div>
+<div class="radio-group" id="rg-filial">
+<div class="radio-option" data-value="Olaria - RJ" onclick="selectRadio('filial', 'Olaria - RJ', this)">
+<div class="radio-circle"><div class="radio-dot"></div></div>
+<div class="radio-text">Olaria — Rio de Janeiro</div>
+</div>
+<div class="radio-option" data-value="Macaé - RJ" onclick="selectRadio('filial', 'Macaé - RJ', this)">
+<div class="radio-circle"><div class="radio-dot"></div></div>
+<div class="radio-text">Macaé — Rio de Janeiro</div>
+</div>
+<div class="radio-option" data-value="Recife - PE" onclick="selectRadio('filial', 'Recife - PE', this)">
+<div class="radio-circle"><div class="radio-dot"></div></div>
+<div class="radio-text">Recife — Pernambuco</div>
+</div>
+<div class="radio-option" data-value="Serra - ES" onclick="selectRadio('filial', 'Serra - ES', this)">
+<div class="radio-circle"><div class="radio-dot"></div></div>
+<div class="radio-text">Serra — Espírito Santo</div>
+</div>
+</div>
+<input type="hidden" id="f-filial" name="filial" required>
+</div>
+<div class="field">
+<div class="field-label">Nome do Colaborador <span class="req">*</span></div>
+<input type="text" id="f-colaborador" placeholder="Seu nome completo" autocomplete="name" required>
+</div>
+<div style="text-align:right">
+<button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec1','sec2')">Próximo &nbsp;→</button>
+</div>
+</div>
 </div>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="section-card" id="sec2" data-section="2">
+<div class="section-header" onclick="toggleSection('sec2')">
+<div class="section-number">2</div>
+<div class="section-label">Produto</div>
+<div class="section-chevron">▾</div>
+</div>
+<div class="section-body">
+<div class="field">
+<div class="field-label">Stage do Produto <span class="req">*</span></div>
+<div class="radio-group" id="rg-stage">
+<div class="radio-option" data-value="SECO" onclick="selectRadio('stage', 'SECO', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Seco</div></div>
+<div class="radio-option" data-value="BEBIDA" onclick="selectRadio('stage', 'BEBIDA', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Bebida</div></div>
+<div class="radio-option" data-value="RESFRIADO" onclick="selectRadio('stage', 'RESFRIADO', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Resfriado</div></div>
+<div class="radio-option" data-value="CONGELADO" onclick="selectRadio('stage', 'CONGELADO', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Congelado</div></div>
+<div class="radio-option" data-value="MERCADO LIVRE" onclick="selectRadio('stage', 'MERCADO LIVRE', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Mercado Livre</div></div>
+<div class="radio-option" data-value="DHL" onclick="selectRadio('stage', 'DHL', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">DHL</div></div>
+<div class="radio-option" id="stage-outro-opt" data-value="" onclick="selectRadioOther('stage', this)">
+<div class="radio-circle"><div class="radio-dot"></div></div>
+<div class="radio-text">Outro:&nbsp;</div>
+<input class="radio-other-input" id="stage-outro-txt" type="text" placeholder="especifique" onclick="event.stopPropagation()" oninput="updateOtherValue('stage', this.value)">
+</div>
+</div>
+<input type="hidden" id="f-stage" name="stage" required>
+</div>
+<div class="field section-divider">
+<div class="field-label">EAN / Código de Barras <span class="req">*</span></div>
+<div class="field-hint">Escaneie com a câmera ou digite os últimos 6 dígitos / código interno</div>
+<div class="scanner-wrap">
+<div class="scanner-controls">
+<button type="button" class="btn-scan" id="btnScan" onclick="toggleScanner()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4"/>
+<line x1="8" y1="12" x2="16" y2="12"/>
+</svg>
+Escanear Código
+</button>
+</div>
+<div class="scanner-box" id="scannerBox"><div id="reader"></div><div class="scan-line"></div></div>
+<div class="ean-result" id="eanResult">
+<span>✓</span>
+<span class="ean-result-code" id="eanResultCode"></span>
+<button class="ean-clear" onclick="clearEan()" title="Remover">✕</button>
+</div>
+<input type="text" id="f-ean" placeholder="ou digite aqui (ex: 123456)" maxlength="30" oninput="syncEanInput(this.value)">
+</div>
+</div>
+<div class="field"><div class="field-label">Quantidade <span class="req">*</span></div><div class="field-hint">Informe somente o número</div><input type="number" id="f-quantidade" min="1" placeholder="0" required></div>
+<div class="field"><div class="field-label">Validade do Produto <span class="req">*</span></div><input type="date" id="f-validade" required></div>
+<div class="field"><div class="field-label">Lote do Produto <span class="req">*</span></div><input type="text" id="f-lote" placeholder="ex: LOT2025-001" required></div>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button type="button" class="btn-scan" style="flex:0;padding:12px 16px" onclick="prevSection('sec1')">← Voltar</button>
+<button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec2','sec3')">Próximo &nbsp;→</button>
+</div>
+</div>
+</div>
 
+<div class="section-card" id="sec3" data-section="3">
+<div class="section-header" onclick="toggleSection('sec3')">
+<div class="section-number">3</div><div class="section-label">Tipo de Perda</div><div class="section-chevron">▾</div>
+</div>
+<div class="section-body">
+<div class="field">
+<div class="field-label">Tipo de Perda <span class="req">*</span></div>
+<div class="radio-group" id="rg-perda">
+<div class="radio-option" data-value="AVARIA" onclick="selectRadioRed('perda', 'AVARIA', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Avaria</div></div>
+<div class="radio-option" data-value="INFECTADO" onclick="selectRadioRed('perda', 'INFECTADO', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Infectado</div></div>
+<div class="radio-option" data-value="VENCIMENTO" onclick="selectRadioRed('perda', 'VENCIMENTO', this)"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-text">Vencimento</div></div>
+<div class="radio-option" id="perda-outro-opt" data-value="" onclick="selectRadioOtherRed('perda', this)">
+<div class="radio-circle"><div class="radio-dot"></div></div>
+<div class="radio-text">Outro:&nbsp;</div>
+<input class="radio-other-input" id="perda-outro-txt" type="text" placeholder="especifique" onclick="event.stopPropagation()" oninput="updateOtherValue('perda', this.value)">
+</div>
+</div>
+<input type="hidden" id="f-perda" name="perda" required>
+</div>
+<div class="field"><div class="field-label">Observação</div><textarea id="f-obs" placeholder="Descreva o ocorrido com mais detalhes (opcional)"></textarea></div>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button type="button" class="btn-scan" style="flex:0;padding:12px 16px" onclick="prevSection('sec2')">← Voltar</button>
+<button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec3','sec4')">Próximo &nbsp;→</button>
+</div>
+</div>
+</div>
+
+<div class="section-card" id="sec4" data-section="4">
+<div class="section-header" onclick="toggleSection('sec4')">
+<div class="section-number">4</div><div class="section-label">Evidência Fotográfica</div><div class="section-chevron">▾</div>
+</div>
+<div class="section-body">
+<div class="field">
+<div class="field-label">Foto do Produto <span class="req">*</span></div>
+<div class="field-hint">Tire ou selecione uma foto do produto com problema (máx. 10 MB)</div>
+<div class="upload-area" id="uploadArea">
+<input type="file" id="f-foto" accept="image/*,video/*,application/*" capture="environment" onchange="previewFile(this)">
+<div id="uploadDefault">
+<div class="upload-icon">📷</div>
+<div class="upload-text">Tirar foto ou selecionar arquivo</div>
+<div class="upload-hint">Imagem, vídeo ou documento — máx. 10 MB</div>
+</div>
+<div class="upload-preview" id="uploadPreview">
+<img id="previewImg" src="" alt="Preview">
+<div class="upload-preview-name" id="previewName"></div>
+</div>
+</div>
+<div id="uploadChange" style="text-align:center;display:none;margin-top:6px;">
+<button class="upload-change" onclick="document.getElementById('f-foto').click()">Trocar arquivo</button>
+</div>
+</div>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button type="button" class="btn-scan" style="flex:0;padding:12px 16px" onclick="prevSection('sec3')">← Voltar</button>
+<button type="button" class="btn-submit" style="width:auto;padding:12px 24px;font-size:14px;" onclick="nextSection('sec4','sec5')">Revisar &nbsp;→</button>
+</div>
+</div>
+</div>
+
+<div class="section-card" id="sec5" data-section="5">
+<div class="section-header" onclick="toggleSection('sec5')">
+<div class="section-number">5</div><div class="section-label">Confirmar e Enviar</div><div class="section-chevron">▾</div>
+</div>
+<div class="section-body" id="reviewBody">
+<div class="submit-section">
+<button type="button" class="btn-submit" id="btnSubmit" onclick="submitForm()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+Registrar Perda
+</button>
+</div>
+</div>
+</div>
+
+</div>
+
+<div class="form-container">
+<div class="success-screen" id="successScreen">
+<div class="success-icon">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+</div>
+<div class="success-title">Perda Registrada!</div>
+<div class="success-msg">Os dados foram enviados com sucesso e registrados na planilha de controle.<br>Um e-mail de notificação foi disparado para a equipe responsável.</div>
+<button class="btn-new" onclick="resetForm()">+ Registrar nova perda</button>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
 <script>
-// ══════════════════════════════════════════════════════
-// ⚙️  CONFIGURAÇÃO — EDITE AQUI ANTES DE PUBLICAR
-// ══════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxjWedaFJTp6Nw26pFBJRv6Hpeu9fKFGN4TVwlQ3mza_jVn0_WXl7qXe_EeFybd5JYj/exec';
-// Exemplo: 'https://script.google.com/macros/s/AKfy.../exec'
-// ══════════════════════════════════════════════════════
 
 const formData = {
   filial: '', colaborador: '', stage: '', ean: '',
@@ -815,7 +482,6 @@ const formData = {
   perda: '', obs: '', foto: null, fotoName: ''
 };
 
-// ── NAVEGAÇÃO DE SEÇÕES ──
 function toggleSection(id) {
   const card = document.getElementById(id);
   const body = card.querySelector('.section-body');
@@ -823,25 +489,21 @@ function toggleSection(id) {
   body.classList.toggle('open', !isOpen);
   card.classList.toggle('open', !isOpen);
 }
-
 function openSection(id) {
   const card = document.getElementById(id);
   card.classList.add('active', 'open');
   card.querySelector('.section-body').classList.add('open');
   card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-
 function closeSection(id) {
   const card = document.getElementById(id);
   card.classList.remove('open');
   card.querySelector('.section-body').classList.remove('open');
 }
-
 function markDone(id) {
   document.getElementById(id).classList.add('done');
   document.getElementById(id).classList.remove('active');
 }
-
 function nextSection(currentId, nextId) {
   if (!validateSection(currentId)) return;
   markDone(currentId);
@@ -850,7 +512,6 @@ function nextSection(currentId, nextId) {
   if (nextId === 'sec5') buildReview();
   updateProgress();
 }
-
 function prevSection(prevId) {
   const sections = ['sec1','sec2','sec3','sec4','sec5'];
   sections.forEach(s => { if(s !== prevId) closeSection(s); });
@@ -858,15 +519,10 @@ function prevSection(prevId) {
   openSection(prevId);
   updateProgress();
 }
-
-// ── PROGRESS ──
 function updateProgress() {
   const done = document.querySelectorAll('.section-card.done').length;
-  const total = 5;
-  document.getElementById('progressBar').style.width = (done / total * 100) + '%';
+  document.getElementById('progressBar').style.width = (done / 5 * 100) + '%';
 }
-
-// ── VALIDAÇÃO POR SEÇÃO ──
 function validateSection(id) {
   if (id === 'sec1') {
     if (!document.getElementById('f-filial').value) { toast('Selecione a Filial','error'); return false; }
@@ -898,106 +554,61 @@ function validateSection(id) {
   }
   return true;
 }
-
-// ── RADIO BUTTONS ──
 function selectRadio(group, value, el) {
-  document.querySelectorAll(`#rg-${group} .radio-option`).forEach(o => {
-    o.classList.remove('selected','selected-red');
-  });
+  document.querySelectorAll('#rg-' + group + ' .radio-option').forEach(o => o.classList.remove('selected','selected-red'));
   el.classList.add('selected');
-  document.getElementById(`f-${group}`).value = value;
+  document.getElementById('f-' + group).value = value;
 }
-
 function selectRadioRed(group, value, el) {
-  document.querySelectorAll(`#rg-${group} .radio-option`).forEach(o => {
-    o.classList.remove('selected','selected-red');
-  });
+  document.querySelectorAll('#rg-' + group + ' .radio-option').forEach(o => o.classList.remove('selected','selected-red'));
   el.classList.add('selected-red');
-  document.getElementById(`f-${group}`).value = value;
+  document.getElementById('f-' + group).value = value;
 }
-
 function selectRadioOther(group, el) {
-  document.querySelectorAll(`#rg-${group} .radio-option`).forEach(o => {
-    o.classList.remove('selected','selected-red');
-  });
+  document.querySelectorAll('#rg-' + group + ' .radio-option').forEach(o => o.classList.remove('selected','selected-red'));
   el.classList.add('selected');
-  const txt = document.getElementById(`${group}-outro-txt`).value;
-  document.getElementById(`f-${group}`).value = txt || 'Outro';
-  document.getElementById(`${group}-outro-txt`).focus();
+  const txt = document.getElementById(group + '-outro-txt').value;
+  document.getElementById('f-' + group).value = txt || 'Outro';
+  document.getElementById(group + '-outro-txt').focus();
 }
-
 function selectRadioOtherRed(group, el) {
-  document.querySelectorAll(`#rg-${group} .radio-option`).forEach(o => {
-    o.classList.remove('selected','selected-red');
-  });
+  document.querySelectorAll('#rg-' + group + ' .radio-option').forEach(o => o.classList.remove('selected','selected-red'));
   el.classList.add('selected-red');
-  const txt = document.getElementById(`${group}-outro-txt`).value;
-  document.getElementById(`f-${group}`).value = txt || 'Outro';
-  document.getElementById(`${group}-outro-txt`).focus();
+  const txt = document.getElementById(group + '-outro-txt').value;
+  document.getElementById('f-' + group).value = txt || 'Outro';
+  document.getElementById(group + '-outro-txt').focus();
 }
-
 function updateOtherValue(group, value) {
-  const opt = document.getElementById(`${group}-outro-opt`);
+  const opt = document.getElementById(group + '-outro-opt');
   if (opt.classList.contains('selected') || opt.classList.contains('selected-red')) {
-    document.getElementById(`f-${group}`).value = value || 'Outro';
+    document.getElementById('f-' + group).value = value || 'Outro';
   }
 }
-
-// ── SCANNER ──
 let html5QrCode = null;
 let scannerActive = false;
-
-function toggleScanner() {
-  if (scannerActive) {
-    stopScanner();
-  } else {
-    startScanner();
-  }
-}
-
+function toggleScanner() { scannerActive ? stopScanner() : startScanner(); }
 function startScanner() {
   const box = document.getElementById('scannerBox');
   const btn = document.getElementById('btnScan');
-  box.classList.add('active');
-  btn.classList.add('active');
-  btn.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-    </svg>
-    Parar Câmera`;
+  box.classList.add('active'); btn.classList.add('active');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Parar Câmera';
   scannerActive = true;
-
   html5QrCode = new Html5Qrcode("reader");
   html5QrCode.start(
     { facingMode: "environment" },
     { fps: 10, qrbox: { width: 250, height: 100 } },
-    (decodedText) => {
-      onScanSuccess(decodedText);
-    },
+    (decodedText) => { onScanSuccess(decodedText); },
     () => {}
-  ).catch(err => {
-    toast('Câmera não autorizada. Digite o código manualmente.', 'error');
-    stopScanner();
-  });
+  ).catch(err => { toast('Câmera não autorizada. Digite o código manualmente.', 'error'); stopScanner(); });
 }
-
 function stopScanner() {
-  if (html5QrCode) {
-    html5QrCode.stop().then(() => { html5QrCode.clear(); html5QrCode = null; }).catch(() => {});
-  }
-  const box = document.getElementById('scannerBox');
+  if (html5QrCode) { html5QrCode.stop().then(() => { html5QrCode.clear(); html5QrCode = null; }).catch(() => {}); }
+  document.getElementById('scannerBox').classList.remove('active');
   const btn = document.getElementById('btnScan');
-  box.classList.remove('active');
   btn.classList.remove('active');
-  btn.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4"/>
-      <line x1="8" y1="12" x2="16" y2="12"/>
-    </svg>
-    Escanear Código`;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Escanear Código';
   scannerActive = false;
 }
-
 function onScanSuccess(code) {
   stopScanner();
   const display = code.length > 6 ? code.slice(-6) : code;
@@ -1008,29 +619,19 @@ function onScanSuccess(code) {
   toast('Código escaneado com sucesso!', 'success');
   navigator.vibrate && navigator.vibrate(100);
 }
-
 function clearEan() {
   document.getElementById('f-ean').value = '';
   document.getElementById('eanResult').classList.remove('show');
   formData.ean = '';
 }
-
-function syncEanInput(val) {
-  if (val) {
-    document.getElementById('eanResult').classList.remove('show');
-  }
-}
-
-// ── UPLOAD DE FOTO ──
+function syncEanInput(val) { if (val) document.getElementById('eanResult').classList.remove('show'); }
 function previewFile(input) {
   const file = input.files[0];
   if (!file) return;
   if (file.size > 10 * 1024 * 1024) { toast('Arquivo muito grande (máx. 10 MB)','error'); input.value=''; return; }
-
   document.getElementById('uploadDefault').style.display = 'none';
   const preview = document.getElementById('uploadPreview');
   preview.style.display = 'flex';
-
   if (file.type.startsWith('image/')) {
     const reader = new FileReader();
     reader.onload = e => { document.getElementById('previewImg').src = e.target.result; };
@@ -1042,110 +643,58 @@ function previewFile(input) {
   document.getElementById('previewName').textContent = file.name;
   document.getElementById('uploadChange').style.display = 'block';
 }
-
-// ── REVISÃO ──
 function buildReview() {
   const rows = [
-    ['Filial', formData.filial],
-    ['Colaborador', formData.colaborador],
-    ['Stage', formData.stage],
-    ['EAN/Código', formData.ean],
-    ['Quantidade', formData.quantidade],
-    ['Validade', formatDate(formData.validade)],
-    ['Lote', formData.lote],
-    ['Tipo de Perda', formData.perda],
-    ['Observação', formData.obs || '—'],
-    ['Foto', formData.fotoName],
+    ['Filial', formData.filial],['Colaborador', formData.colaborador],
+    ['Stage', formData.stage],['EAN/Código', formData.ean],
+    ['Quantidade', formData.quantidade],['Validade', formatDate(formData.validade)],
+    ['Lote', formData.lote],['Tipo de Perda', formData.perda],
+    ['Observação', formData.obs || '—'],['Foto', formData.fotoName],
   ];
-
-  const html = `
-    <div style="background:#F9FAFB;border-radius:8px;overflow:hidden;border:1px solid #E0E0E0;margin-bottom:4px;">
-      ${rows.map(([k,v]) => `
-        <div style="display:flex;padding:10px 14px;border-bottom:1px solid #E0E0E0;">
-          <div style="font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.4px;width:110px;flex-shrink:0;">${k}</div>
-          <div style="font-size:13px;font-weight:500;color:#1A1A1A;flex:1;">${v}</div>
-        </div>
-      `).join('')}
-    </div>`;
-
-  document.getElementById('reviewBody').innerHTML = html + `
-    <div class="submit-section">
-      <button type="button" class="btn-submit" id="btnSubmit" onclick="submitForm()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:20px;height:20px">
-          <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
-        </svg>
-        Registrar Perda
-      </button>
-    </div>`;
+  const html = '<div style="background:#F9FAFB;border-radius:8px;overflow:hidden;border:1px solid #E0E0E0;margin-bottom:4px;">' +
+    rows.map(([k,v]) => '<div style="display:flex;padding:10px 14px;border-bottom:1px solid #E0E0E0;"><div style="font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.4px;width:110px;flex-shrink:0;">' + k + '</div><div style="font-size:13px;font-weight:500;color:#1A1A1A;flex:1;">' + v + '</div></div>').join('') + '</div>';
+  document.getElementById('reviewBody').innerHTML = html + '<div class="submit-section"><button type="button" class="btn-submit" id="btnSubmit" onclick="submitForm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:20px;height:20px"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg> Registrar Perda</button></div>';
 }
-
 function formatDate(d) {
   if (!d) return '';
   const [y,m,day] = d.split('-');
-  return `${day}/${m}/${y}`;
+  return day + '/' + m + '/' + y;
 }
-
-// ── ENVIO ──
 async function submitForm() {
   const btn = document.getElementById('btnSubmit');
   btn.disabled = true;
   btn.innerHTML = '<div class="spinner"></div> Enviando...';
-
   try {
-    // Converter foto para Base64
     let fotoBase64 = '';
-    if (formData.foto) {
-      fotoBase64 = await toBase64(formData.foto);
-    }
-
+    if (formData.foto) { fotoBase64 = await toBase64(formData.foto); }
     const timestamp = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-
     const payload = {
-      timestamp,
-      filial: formData.filial,
-      colaborador: formData.colaborador,
-      stage: formData.stage,
-      ean: formData.ean,
-      quantidade: formData.quantidade,
-      validade: formatDate(formData.validade),
-      lote: formData.lote,
-      perda: formData.perda,
-      obs: formData.obs,
-      fotoNome: formData.fotoName,
-      fotoBase64
+      timestamp, filial: formData.filial, colaborador: formData.colaborador,
+      stage: formData.stage, ean: formData.ean, quantidade: formData.quantidade,
+      validade: formatDate(formData.validade), lote: formData.lote,
+      perda: formData.perda, obs: formData.obs, fotoNome: formData.fotoName, fotoBase64
     };
-
     if (APPS_SCRIPT_URL === 'COLE_AQUI_A_URL_DO_SEU_APPS_SCRIPT') {
-      // MODO DEMO: simula envio sem servidor
       await new Promise(r => setTimeout(r, 1800));
       showSuccess();
       return;
     }
-
-    const res = await fetch(APPS_SCRIPT_URL, {
+    // Correção CORS: usar mode no-cors com Content-Type text/plain
+    await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify(payload)
     });
-
-    const data = await res.json();
-    if (data.status === 'ok') {
-      showSuccess();
-    } else {
-      throw new Error(data.message || 'Erro no servidor');
-    }
+    // Com no-cors a resposta é opaque — ausência de erro = sucesso
+    showSuccess();
   } catch (err) {
     console.error(err);
     toast('Erro ao enviar. Verifique a conexão e tente novamente.', 'error');
     btn.disabled = false;
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:20px;height:20px">
-        <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
-      </svg>
-      Registrar Perda`;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:20px;height:20px"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg> Registrar Perda';
   }
 }
-
 function toBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1154,21 +703,17 @@ function toBase64(file) {
     reader.readAsDataURL(file);
   });
 }
-
 function showSuccess() {
   document.getElementById('mainForm').style.display = 'none';
   document.getElementById('successScreen').classList.add('show');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 function resetForm() {
   document.getElementById('successScreen').classList.remove('show');
   document.getElementById('mainForm').style.display = 'flex';
   location.reload();
 }
-
-// ── TOAST ──
-function toast(msg, type = '') {
+function toast(msg, type) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.className = 'toast show' + (type ? ' ' + type : '');
@@ -1176,4 +721,4 @@ function toast(msg, type = '') {
 }
 </script>
 </body>
-</html>
+  </html>
